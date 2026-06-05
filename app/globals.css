@@ -17,6 +17,51 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ── Update time badge ── */
+.update-badge {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  animation: badgeEnter 0.5s ease both;
+}
+
+.update-badge__label {
+  opacity: 0.85;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.update-badge__time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes badgeEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ── Page container ── */
 .page {
   position: relative;
@@ -69,13 +114,16 @@ body {
 }
 
 @keyframes blobFloat {
+
   0%,
   100% {
     transform: translate(0, 0) scale(1);
   }
+
   33% {
     transform: translate(20px, -20px) scale(1.05);
   }
+
   66% {
     transform: translate(-15px, 15px) scale(0.95);
   }
@@ -103,6 +151,7 @@ body {
     opacity: 0;
     transform: translateY(24px) scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -125,10 +174,12 @@ body {
 }
 
 @keyframes iconPulse {
+
   0%,
   100% {
     box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
   }
+
   50% {
     box-shadow: 0 8px 32px rgba(102, 126, 234, 0.6);
   }
@@ -250,12 +301,15 @@ body {
     opacity: 0;
     transform: translateX(-8px);
   }
+
   40% {
     transform: translateX(6px);
   }
+
   70% {
     transform: translateX(-4px);
   }
+
   100% {
     opacity: 1;
     transform: translateX(0);
@@ -277,6 +331,7 @@ body {
     opacity: 0;
     transform: translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -341,6 +396,7 @@ body {
 .result__value:nth-child(4) {
   animation-delay: 0.1s;
 }
+
 .result__value:nth-child(6) {
   animation-delay: 0.2s;
 }
@@ -350,6 +406,7 @@ body {
     opacity: 0;
     transform: scale(0.9);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -409,10 +466,18 @@ body {
 
 /* ── Responsive: mobile ── */
 @media (max-width: 480px) {
+  .update-badge {
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+
   .page {
     padding: 16px 12px;
     align-items: flex-start;
-    padding-top: max(32px, env(safe-area-inset-top));
+    padding-top: max(48px, env(safe-area-inset-top));
   }
 
   .card {
@@ -491,6 +556,7 @@ body {
 
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

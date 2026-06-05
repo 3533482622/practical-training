@@ -10,6 +10,17 @@ interface GenerateResult {
   fileName: string;
 }
 
+const buildTime = process.env.NEXT_PUBLIC_BUILD_TIME
+  ? new Date(process.env.NEXT_PUBLIC_BUILD_TIME).toLocaleString("zh-CN", {
+      timeZone: "Asia/Shanghai",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+  : "";
+
 export default function Home() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -61,6 +72,15 @@ export default function Home() {
 
   return (
     <div className="page">
+      {buildTime && (
+        <div className="update-badge">
+          <span className="update-badge__label">更新时间</span>
+          <time className="update-badge__time" dateTime={process.env.NEXT_PUBLIC_BUILD_TIME}>
+            {buildTime}
+          </time>
+        </div>
+      )}
+
       <div className="page__blob page__blob--1" aria-hidden="true" />
       <div className="page__blob page__blob--2" aria-hidden="true" />
       <div className="page__blob page__blob--3" aria-hidden="true" />
