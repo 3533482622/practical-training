@@ -16,10 +16,7 @@ export async function POST(request: NextRequest) {
   const abc = studentId.slice(-3); // 后三位
   const bc = abc.slice(-2); // 后两位
 
-  const templatePath = join(
-    process.cwd(),
-    "实训模式_用户数据_3123002195.txt"
-  );
+  const templatePath = join(process.cwd(), "实训模式_用户数据.txt");
   let content: string;
   try {
     content = readFileSync(templatePath, "utf-8");
@@ -32,14 +29,14 @@ export async function POST(request: NextRequest) {
 
   const generated = content
     .replaceAll("95.95", `${bc}.${bc}`)
-    .replaceAll("13600000195", `13600000${abc}`);
+    .replaceAll("13900000195", `13900000${abc}`);
 
   const fileName = `实训模式_用户数据_${studentId}.txt`;
 
   return NextResponse.json({
     studentId,
     ip: `${bc}.${bc}`,
-    value: `13600000${abc}`,
+    value: `13900000${abc}`,
     content: generated,
     fileName,
   });
