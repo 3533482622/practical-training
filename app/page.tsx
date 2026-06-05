@@ -48,7 +48,9 @@ export default function Home() {
 
   function handleDownload() {
     if (!result) return;
-    const blob = new Blob([result.content], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([result.content], {
+      type: "text/plain;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -58,39 +60,60 @@ export default function Home() {
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <h1 style={styles.title}>实训软件数据修改</h1>
-        <p style={styles.subtitle}>输入学号，自动生成替换后的数据文件</p>
+    <div className="page">
+      <div className="page__blob page__blob--1" aria-hidden="true" />
+      <div className="page__blob page__blob--2" aria-hidden="true" />
+      <div className="page__blob page__blob--3" aria-hidden="true" />
 
-        <form onSubmit={handleSubmit} style={styles.form}>
+      <div className="card">
+        <div className="card__icon" aria-hidden="true">
+          📋
+        </div>
+        <h1 className="card__title">实训软件数据修改</h1>
+        <p className="card__subtitle">输入学号，自动生成替换后的数据文件</p>
+
+        <form className="form" onSubmit={handleSubmit}>
           <input
             type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            className="form__input"
             value={input}
-            onChange={(e) => setInput(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            onChange={(e) =>
+              setInput(e.target.value.replace(/\D/g, "").slice(0, 10))
+            }
             placeholder="请输入10位学号"
             maxLength={10}
-            style={styles.input}
+            autoComplete="off"
           />
-          <button type="submit" disabled={loading} style={styles.button}>
+          <button
+            type="submit"
+            disabled={loading}
+            className={`form__button${loading ? " form__button--loading" : ""}`}
+            aria-busy={loading}
+          >
             {loading ? "生成中..." : "生成"}
           </button>
         </form>
 
-        {error && <p style={styles.error}>{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
 
         {result && (
-          <div style={styles.result}>
-            <h2 style={styles.resultTitle}>生成结果</h2>
-            <div style={styles.resultGrid}>
-              <span style={styles.label}>学号</span>
-              <span style={styles.value}>{result.studentId}</span>
-              <span style={styles.label}>IP</span>
-              <span style={styles.value}>{result.ip}</span>
-              <span style={styles.label}>Value</span>
-              <span style={styles.value}>{result.value}</span>
+          <div className="result">
+            <h2 className="result__title">生成结果</h2>
+            <div className="result__grid">
+              <span className="result__label">学号</span>
+              <span className="result__value">{result.studentId}</span>
+              <span className="result__label">IP</span>
+              <span className="result__value">{result.ip}</span>
+              <span className="result__label">Value</span>
+              <span className="result__value">{result.value}</span>
             </div>
-            <button onClick={handleDownload} style={styles.downloadButton}>
+            <button className="download-button" onClick={handleDownload}>
               下载文件
             </button>
           </div>
@@ -99,108 +122,3 @@ export default function Home() {
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    minHeight: "100vh",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-    fontFamily:
-      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  },
-  card: {
-    background: "#fff",
-    borderRadius: 16,
-    padding: "48px 40px",
-    width: "100%",
-    maxWidth: 480,
-    boxShadow: "0 20px 60px rgba(0,0,0,0.15)",
-  },
-  title: {
-    margin: 0,
-    fontSize: 28,
-    fontWeight: 700,
-    color: "#1a1a2e",
-    textAlign: "center" as const,
-  },
-  subtitle: {
-    margin: "8px 0 32px",
-    fontSize: 14,
-    color: "#888",
-    textAlign: "center" as const,
-  },
-  form: {
-    display: "flex",
-    gap: 12,
-  },
-  input: {
-    flex: 1,
-    padding: "12px 16px",
-    fontSize: 16,
-    border: "2px solid #e0e0e0",
-    borderRadius: 10,
-    outline: "none",
-    transition: "border-color 0.2s",
-  },
-  button: {
-    padding: "12px 24px",
-    fontSize: 16,
-    fontWeight: 600,
-    color: "#fff",
-    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-    border: "none",
-    borderRadius: 10,
-    cursor: "pointer",
-    whiteSpace: "nowrap" as const,
-  },
-  error: {
-    color: "#e74c3c",
-    marginTop: 12,
-    fontSize: 14,
-    textAlign: "center" as const,
-  },
-  result: {
-    marginTop: 32,
-    padding: 24,
-    background: "#f8f9ff",
-    borderRadius: 12,
-    border: "1px solid #e8e8f0",
-  },
-  resultTitle: {
-    margin: "0 0 16px",
-    fontSize: 18,
-    fontWeight: 600,
-    color: "#1a1a2e",
-  },
-  resultGrid: {
-    display: "grid",
-    gridTemplateColumns: "80px 1fr",
-    gap: "8px 16px",
-    alignItems: "center",
-  },
-  label: {
-    fontSize: 14,
-    color: "#888",
-    fontWeight: 500,
-  },
-  value: {
-    fontSize: 16,
-    color: "#1a1a2e",
-    fontWeight: 600,
-    fontFamily: "monospace",
-  },
-  downloadButton: {
-    marginTop: 24,
-    width: "100%",
-    padding: "12px 0",
-    fontSize: 16,
-    fontWeight: 600,
-    color: "#fff",
-    background: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)",
-    border: "none",
-    borderRadius: 10,
-    cursor: "pointer",
-  },
-};
