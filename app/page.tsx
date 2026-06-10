@@ -2,7 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 
+type Mode = "training" | "combat";
+
 interface GenerateResult {
+  mode: Mode;
   studentId: string;
   ip: string;
   value: string;
@@ -21,11 +24,23 @@ const buildTime = process.env.NEXT_PUBLIC_BUILD_TIME
     })
   : "";
 
+const MODE_SUBTITLES: Record<Mode, string> = {
+  training: "实训模式：替换学号与 IP",
+  combat: "实战模式：仅替换 IP",
+};
+
 export default function Home() {
+  const [mode, setMode] = useState<Mode>("training");
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<GenerateResult | null>(null);
+
+  function handleModeChange(nextMode: Mode) {
+    setMode(nextMode);
+    setError("");
+    setResult(null);
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -42,7 +57,7 @@ export default function Home() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentId: input }),
+        body: JSON.stringify({ studentId: input, mode }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -70,6 +85,8 @@ export default function Home() {
     URL.revokeObjectURL(url);
   }
 
+  const showValue = result && result.mode !== "combat";
+
   return (
     <div className="page">
       {buildTime && (
@@ -90,7 +107,28 @@ export default function Home() {
           📋
         </div>
         <h1 className="card__title">实训软件数据修改</h1>
-        <p className="card__subtitle">输入学号，自动生成替换后的数据文件</p>
+        <p className="card__subtitle">{MODE_SUBTITLES[mode]}</p>
+
+        <div className="mode-switch" role="tablist" aria-label="数据修改模式">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "training"}
+            className={`mode-switch__btn${mode === "training" ? " mode-switch__btn--active" : ""}`}
+            onClick={() => handleModeChange("training")}
+          >
+            实训模式
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "combat"}
+            className={`mode-switch__btn${mode === "combat" ? " mode-switch__btn--active" : ""}`}
+            onClick={() => handleModeChange("combat")}
+          >
+            实战模式
+          </button>
+        </div>
 
         <form className="form" onSubmit={handleSubmit}>
           <input
@@ -130,8 +168,12 @@ export default function Home() {
               <span className="result__value">{result.studentId}</span>
               <span className="result__label">IP</span>
               <span className="result__value">{result.ip}</span>
-              <span className="result__label">Value</span>
-              <span className="result__value">{result.value}</span>
+              {showValue && (
+                <>
+                  <span className="result__label">Value</span>
+                  <span className="result__value">{result.value}</span>
+                </>
+              )}
             </div>
             <button className="download-button" onClick={handleDownload}>
               下载文件

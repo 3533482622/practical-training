@@ -2,9 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { readFileSync } from "fs";
 import { join } from "path";
 
+type Mode = "training" | "combat";
+
 export async function POST(request: NextRequest) {
   const body = await request.json();
   const studentId: string = body.studentId ?? "";
+  const mode: Mode = body.mode === "combat" ? "combat" : "training";
 
   if (!/^\d{10}$/.test(studentId)) {
     return NextResponse.json(
@@ -13,10 +16,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const abc = studentId.slice(-3); // 后三位
-  const bc = abc.slice(-2); // 后两位
+  const abc = studentId.slice(-3);
+  const bc = studentId.slice(-2);
 
-  const templatePath = join(process.cwd(), "实训模式_用户数据.txt");
+  const isCombat = mode === "combat";
+  const templateFile = isCombat ? "实战模式_实战.txt" : "实训模式_实训.txt";
+  const templatePath = join(process.cwd(), templateFile);
+
   let content: string;
   try {
     content = readFileSync(templatePath, "utf-8");
@@ -27,16 +33,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const generated = content
-    .replaceAll("95.95", `${bc}.${bc}`)
-    .replaceAll("13900000195", `13900000${abc}`);
+  let generated = content.replaceAll("95.95", `${bc}.${bc}`);
+  if (!isCombat) {
+    generated = generated.replaceAll("13900000195", `13900000${abc}`);
+  }
 
-  const fileName = `实训模式_用户数据_${studentId}.txt`;
+  const fileName = isCombat
+    ? `实战模式_实战_${studentId}.txt`
+    : `实训模式_实训_${studentId}.txt`;
 
   return NextResponse.json({
+    mode,
     studentId,
     ip: `${bc}.${bc}`,
-    value: `13900000${abc}`,
+    value: isCombat ? "-" : `13900000${abc}`,
     content: generated,
     fileName,
   });
