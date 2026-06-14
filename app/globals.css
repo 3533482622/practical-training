@@ -203,7 +203,8 @@ body {
 
 /* ── Mode switch ── */
 .mode-switch {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   margin-bottom: 24px;
   padding: 4px;
@@ -213,15 +214,16 @@ body {
 }
 
 .mode-switch__btn {
-  flex: 1;
-  padding: 10px 16px;
-  font-size: 14px;
+  min-width: 0;
+  padding: 10px 8px;
+  font-size: 13px;
   font-weight: 600;
   color: #666;
   background: transparent;
   border: none;
   border-radius: 9px;
   cursor: pointer;
+  line-height: 1.35;
   transition: color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
@@ -468,9 +470,32 @@ body {
   box-shadow: 0 8px 24px rgba(17, 153, 142, 0.45);
 }
 
-.download-button:active {
+.download-button:active:not(:disabled) {
   transform: translateY(0);
   box-shadow: 0 2px 8px rgba(17, 153, 142, 0.3);
+}
+
+.download-button:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.download-button--loading {
+  position: relative;
+  color: transparent;
+}
+
+.download-button--loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
 }
 
 /* ── Responsive: tablet / small desktop ── */
@@ -538,6 +563,7 @@ body {
   }
 
   .mode-switch {
+    grid-template-columns: 1fr;
     margin-bottom: 20px;
   }
 

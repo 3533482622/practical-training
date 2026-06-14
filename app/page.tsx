@@ -2,14 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 
-type Mode = "training" | "combat";
+type Mode = "training" | "combatHardware" | "combatFull";
 
 interface GenerateResult {
   mode: Mode;
   studentId: string;
   ip: string;
-  value: string;
-  content: string;
+  value: string | null;
+  businessNumber: string | null;
   fileName: string;
 }
 
@@ -24,15 +24,23 @@ const buildTime = process.env.NEXT_PUBLIC_BUILD_TIME
     })
   : "";
 
+const MODE_OPTIONS: Array<{ id: Mode; label: string }> = [
+  { id: "training", label: "实训模式" },
+  { id: "combatHardware", label: "实战硬件考核" },
+  { id: "combatFull", label: "实战完整业务" },
+];
+
 const MODE_SUBTITLES: Record<Mode, string> = {
-  training: "实训模式：替换学号与 IP",
-  combat: "实战模式：仅替换 IP",
+  training: "实训模式：替换 IP 与学号相关字段",
+  combatHardware: "实战硬件考核：仅替换 IP",
+  combatFull: "实战完整业务：替换 IP 与业务号码",
 };
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>("training");
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<GenerateResult | null>(null);
 
@@ -72,20 +80,40 @@ export default function Home() {
     }
   }
 
-  function handleDownload() {
+  async function handleDownload() {
     if (!result) return;
-    const blob = new Blob([result.content], {
-      type: "text/plain;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = result.fileName;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
 
-  const showValue = result && result.mode !== "combat";
+    setDownloading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/download", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId: result.studentId,
+          mode: result.mode,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(data?.error ?? "下载失败");
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = result.fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("下载失败，请重试");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   return (
     <div className="page">
@@ -110,24 +138,18 @@ export default function Home() {
         <p className="card__subtitle">{MODE_SUBTITLES[mode]}</p>
 
         <div className="mode-switch" role="tablist" aria-label="数据修改模式">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "training"}
-            className={`mode-switch__btn${mode === "training" ? " mode-switch__btn--active" : ""}`}
-            onClick={() => handleModeChange("training")}
-          >
-            实训模式
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "combat"}
-            className={`mode-switch__btn${mode === "combat" ? " mode-switch__btn--active" : ""}`}
-            onClick={() => handleModeChange("combat")}
-          >
-            实战模式
-          </button>
+          {MODE_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === option.id}
+              className={`mode-switch__btn${mode === option.id ? " mode-switch__btn--active" : ""}`}
+              onClick={() => handleModeChange(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
 
         <form className="form" onSubmit={handleSubmit}>
@@ -168,15 +190,28 @@ export default function Home() {
               <span className="result__value">{result.studentId}</span>
               <span className="result__label">IP</span>
               <span className="result__value">{result.ip}</span>
-              {showValue && (
+              <span className="result__label">文件名</span>
+              <span className="result__value">{result.fileName}</span>
+              {result.value && (
                 <>
                   <span className="result__label">Value</span>
                   <span className="result__value">{result.value}</span>
                 </>
               )}
+              {result.businessNumber && (
+                <>
+                  <span className="result__label">业务号码</span>
+                  <span className="result__value">{result.businessNumber}</span>
+                </>
+              )}
             </div>
-            <button className="download-button" onClick={handleDownload}>
-              下载文件
+            <button
+              className={`download-button${downloading ? " download-button--loading" : ""}`}
+              onClick={handleDownload}
+              disabled={downloading}
+              aria-busy={downloading}
+            >
+              {downloading ? "下载中..." : "下载文件"}
             </button>
           </div>
         )}
